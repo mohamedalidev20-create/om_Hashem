@@ -1,156 +1,299 @@
-// إعدادات المطعم: أضف رقم واتساب بصيغة دولية بدون + أو مسافات، مثال 2010xxxxxxxx
-const RESTAURANT_WHATSAPP = ""; // ضع رقم واتساب أم هاشم هنا قبل النشر
-const DEFAULT_MENU = window.OM_HASHEM_DEFAULT_MENU || [];
-let MENU = loadMenu();
-
-function loadMenu(){ try { const saved = JSON.parse(localStorage.getItem("omHashemMenu") || "null"); return Array.isArray(saved) && saved.length ? saved : DEFAULT_MENU; } catch(e){ return DEFAULT_MENU; } }
-
-const photoByType = {
-  food:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-  sandwich:"https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=800&q=80",
-  tagine:"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
-  grill:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-  kofta:"https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80",
-  mix:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-  tray:"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
-  offer:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-  chicken:"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80",
-  broast:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80",
-  side:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"
-};
+// ==========================================
+// موقع مطعم أم هاشم - المنطق الرئيسي
+// ==========================================
 const $ = s => document.querySelector(s);
-let activeCategory = "الكل";
-let cart = JSON.parse(localStorage.getItem("omHashemCart") || "[]");
-let deferredPrompt = null;
-
-function money(n){return `${Number(n).toLocaleString("en-US")} جنيه`;}
-function allItems(){return MENU.flatMap(c=>c.items.map((p,i)=>({...p,category:c.name,catIndex:MENU.indexOf(c),index:i,meta:c.meta||""})));}
-function renderCategories(){
-  const list=$("#categoryList");
-  const cats=["الكل",...MENU.map(c=>c.name)];
-  list.innerHTML=cats.map((name,i)=>`<button class="category-btn ${activeCategory===name?"active":""}" data-category="${escapeHTML(name)}"><span>${name}</span><small>${i===0?allItems().length:MENU[i-1].items.length}</small></button>`).join("");
-  list.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{activeCategory=btn.dataset.category;renderCategories();renderProducts();}));
-}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderProducts(){
-  const q=$("#searchInput").value.trim().toLowerCase();
-  const items=allItems().filter(p=>(activeCategory==="الكل"||p.category===activeCategory)&&(`${p.name} ${p.desc} ${p.category} ${p.variants.map(v=>v.label).join(" ")}`).toLowerCase().includes(q));
-  $("#activeCategoryTitle").textContent=activeCategory==="الكل"?"كل الأصناف":activeCategory;
-  $("#itemCount").textContent=`${items.length} صنف`;
-  $("#emptyState").hidden=items.length!==0;
-  $("#productGrid").innerHTML=items.map((p,i)=>{
-    const hasVariants=p.variants.length>1;
-    const price=p.variants.length===1?p.variants[0].price:Math.min(...p.variants.map(v=>v.price));
-    const addon=p.meta.startsWith("ADDON|")?`<p class="product-desc">${escapeHTML(p.meta.split("|")[1])}</p>`:"";
-    const desc=p.desc?`<p class="product-desc">${escapeHTML(p.desc)}</p>`:addon;
-    const options=hasVariants?`<select class="variant-select" aria-label="اختيار الحجم أو النوع" id="variant-${p.catIndex}-${p.index}">${p.variants.map((v,j)=>`<option value="${j}">${escapeHTML(v.label)} — ${money(v.price)}</option>`).join("")}</select>`:"";
-    const row=hasVariants?"":`<div class="product-bottom"><span class="price">${money(price)}</span><button class="add-btn" ${p.available===false?"disabled":""} data-add="${p.catIndex}-${p.index}-0" aria-label="إضافة للسلة">+</button></div>`;
-    return `<article class="product-card ${p.available===false?"unavailable":""}" style="animation-delay:${Math.min(i*25,250)}ms"><div class="product-photo"><img loading="lazy" src="${photoByType[p.type]||photoByType.food}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'"><div class="photo-shade"></div><span class="product-number">${p.available===false?"غير متاح":String(i+1).padStart(2,"0")}</span></div><div class="product-body"><h4>${escapeHTML(p.name)}</h4>${desc}${options}${hasVariants?`<div class="product-bottom"><span class="price" id="price-${p.catIndex}-${p.index}">${money(price)}</span><button class="add-btn" ${p.available===false?"disabled":""} data-add="${p.catIndex}-${p.index}-select" aria-label="إضافة للسلة">+</button></div>`:row}</div></article>`;
-  }).join("");
-  $("#productGrid").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addProduct(btn.dataset.add)));
-  $("#productGrid").querySelectorAll("select").forEach(sel=>sel.addEventListener("change",()=>{const [ci,pi]=sel.id.replace("variant-","").split("-").map(Number);$("#price-"+ci+"-"+pi).textContent=money(MENU[ci].items[pi].variants[Number(sel.value)].price);}));
-}
-function addProduct(key){
-  const [ci,pi,vi]=key.split("-").map(x=>x==="select"?x:Number(x));
-  const p=MENU[ci].items[pi];
-  if(p.available===false){toast("الصنف غير متاح حاليًا");return;}
-  const select=$("#variant-"+ci+"-"+pi);
-  const vIndex=vi==="select"?Number(select.value):vi;
-  const v=p.variants[vIndex];
-  const id=`${ci}-${pi}-${vIndex}`;
-  const found=cart.find(x=>x.id===id);
-  if(found)found.qty++;else cart.push({id,name:p.name,variant:v.label,price:v.price,qty:1});
-  saveCart();renderCart();toast("اتضاف للسلة بنجاح");
-}
-function saveCart(){localStorage.setItem("omHashemCart",JSON.stringify(cart));}
-function renderCart(){
-  const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.qty*x.price,0);
-  $("#cartCount").textContent=count;$("#cartTotal").textContent=money(total);
-  $("#cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-row"><div><b>${escapeHTML(x.name)}</b><small>${escapeHTML(x.variant)} · ${money(x.price)}</small><div class="qty-controls"><button data-qty="${x.id}" data-delta="-1">−</button><span>${x.qty}</span><button data-qty="${x.id}" data-delta="1">+</button></div></div><strong>${money(x.price*x.qty)}</strong></div>`).join(""):`<div class="cart-empty"><span>✦</span><b>السلة لسه فاضية</b><small>اختار أصنافك المفضلة من المنيو.</small></div>`;
-  $("#cartItems").querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>{const item=cart.find(x=>x.id===b.dataset.qty);item.qty+=Number(b.dataset.delta);if(item.qty<=0)cart=cart.filter(x=>x.id!==item.id);saveCart();renderCart();}));
-}
-function openCart(){ $("#cartDrawer").classList.add("open");$("#cartBackdrop").classList.add("show");$("#cartDrawer").setAttribute("aria-hidden","false");}
-function closeCart(){ $("#cartDrawer").classList.remove("open");$("#cartBackdrop").classList.remove("show");$("#cartDrawer").setAttribute("aria-hidden","true");}
-let toastTimer;function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);}
-$("#searchInput").addEventListener("input",renderProducts);
-$("#openCart").addEventListener("click",openCart);$("#closeCart").addEventListener("click",closeCart);$("#cartBackdrop").addEventListener("click",closeCart);
-$("#checkoutBtn").addEventListener("click",()=>{if(!cart.length){toast("السلة فاضية، اختار أصناف الأول");return;}closeCart();$("#checkoutTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));$("#checkoutModal").classList.add("show");});
-$("#closeCheckout").addEventListener("click",()=>$("#checkoutModal").classList.remove("show"));
-$("#checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")$("#checkoutModal").classList.remove("show");});
-function syncFulfillment(){
-  const method=document.querySelector('input[name="fulfillment"]:checked')?.value || "delivery";
-  $("#addressField").hidden=method!=="delivery";
-  $("#pickupTimeField").hidden=method!=="pickup";
-  $("#addressField").querySelector("textarea").required=method==="delivery";
-  $("#deliveryCard").classList.toggle("selected",method==="delivery");
-  $("#pickupCard").classList.toggle("selected",method==="pickup");
-}
-document.querySelectorAll('input[name="fulfillment"]').forEach(r=>r.addEventListener("change",syncFulfillment));
-syncFulfillment();
-
-$("#checkoutForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const data=new FormData(e.currentTarget);
-  const method=data.get("fulfillment");
-  const lines=cart.map(x=>`• ${x.name} (${x.variant}) × ${x.qty} = ${x.price*x.qty} جنيه`).join("\n");
-  const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
-  const order={
-    id:"OH-"+Date.now(), date:new Date().toLocaleString("ar-EG"),
-    name:data.get("name"), phone:data.get("phone"), method,
-    address:method==="delivery"?(data.get("address")||""):"",
-    pickupTime:method==="pickup"?(data.get("pickupTime")||"في أقرب وقت"):"",
-    notes:data.get("notes")||"", lines, total, status:"تم التجهيز للإرسال"
-  };
-  const orders=JSON.parse(localStorage.getItem("omHashemOrders")||"[]");
-  orders.unshift(order);
-  localStorage.setItem("omHashemOrders",JSON.stringify(orders.slice(0,100)));
-  const message=`طلب جديد من منيو أم هاشم\nرقم الطلب: ${order.id}\nالاسم: ${order.name}\nالموبايل: ${order.phone}\nطريقة الاستلام: ${method==="delivery"?"دليفري":"استلام من المطعم"}\n${method==="delivery"?"العنوان: "+order.address:"ميعاد الاستلام: "+order.pickupTime}\n\n${lines}\n\nالإجمالي: ${total} جنيه\nملاحظات: ${order.notes||"لا يوجد"}`;
-  if(!RESTAURANT_WHATSAPP){toast("أضف رقم واتساب المطعم في app.js أولاً");return;}
-  window.open(`https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(message)}`,"_blank");
-  cart=[];saveCart();renderCart();$("#checkoutModal").classList.remove("show");e.currentTarget.reset();syncFulfillment();
-});
-
-$("#year").textContent=new Date().getFullYear();
-$("#mobileMenu").addEventListener("click",()=>{const target=$("#menu");target.scrollIntoView({behavior:"smooth"});});
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false;$("#installMenuBtn").hidden=false;});
-async function installApp(){if(!deferredPrompt){toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية");return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true;$("#installMenuBtn").hidden=true;}
-$("#installBtn").addEventListener("click",installApp);$("#installMenuBtn").addEventListener("click",installApp);
-
-const translations={
- ar:{home:"الرئيسية",menu:"المنيو",story:"حكايتنا",contact:"تواصل معنا",heroEyebrow:"أصالة المذاق المصري",heroTitle:"الطعم الأصيل",heroTitle2:"له عنوان.",heroText1:"من أول لقمة هتعرف إن التفاصيل بتفرق.",heroText2:"اختار أكلك من منيو أم هاشم.",exploreMenu:"استكشف المنيو",discoverStory:"اكتشف حكايتنا",tasteStory:"حكاية مذاق",madeWithCare:"أكل معمول",theRightWay:"على",theRightWay2:"الأصول.",fromKitchen:"اختيارات من مطبخنا",menuOf:"منيو",menuHint:"اختار اللي نفسك فيه… وسيب الباقي علينا.",categories:"الأقسام",foodList:"قائمة الطعام",waiting:"إحنا في انتظارك",stayClose:"خليك قريب",from:"من",settings:"الإعدادات",cart:"السلة",lastStep:"خطوة أخيرة",confirmOrder:"تأكيد الطلب",confirmHint:"اختار طريقة الاستلام وسجّل بياناتك لتجهيز الطلب.",delivery:"دليفري",deliveryHint:"يوصلك لحد عندك",pickup:"استلام من المطعم",pickupHint:"تعالى استلم طلبك بنفسك",customerName:"الاسم",phone:"رقم الموبايل",address:"عنوان التوصيل بالتفصيل",pickupTime:"ميعاد الاستلام من المطعم",notes:"ملاحظات (اختياري)",orderTotal:"إجمالي الطلب",sendWhatsApp:"تأكيد وتجهيز الطلب على واتساب",whatsappSetup:"لازم تضيف رقم واتساب المطعم داخل app.js قبل استقبال الطلبات.",personalize:"خصص تجربتك",language:"اللغة",languageHint:"اختار لغة واجهة الموقع",appearance:"المظهر",appearanceHint:"اختار الوضع اللي يريح عينك",appInstall:"تثبيت التطبيق",appInstallHint:"ضيف أم هاشم للشاشة الرئيسية",install:"تثبيت",offline:"العمل بدون إنترنت",offlineHint:"المنيو والسلة يشتغلوا أوفلاين بعد أول زيارة.",adminPanel:"لوحة إدارة المطعم",clearCart:"تفريغ السلة",offlineNote:"إرسال الطلب لواتساب يحتاج إنترنت. تثبيت التطبيق يحتاج فتح الموقع من رابط HTTPS."},
- en:{home:"Home",menu:"Menu",story:"Our story",contact:"Contact",heroEyebrow:"Authentic Egyptian taste",heroTitle:"Authentic taste",heroTitle2:"Has an address.",heroText1:"From the first bite, details make the difference.",heroText2:"Choose your meal from Om Hashem menu.",exploreMenu:"Explore menu",discoverStory:"Discover our story",tasteStory:"A story of taste",madeWithCare:"Food made",theRightWay:"the",theRightWay2:"right way.",fromKitchen:"Selections from our kitchen",menuOf:"Menu",menuHint:"Choose what you love… leave the rest to us.",categories:"Categories",foodList:"Food menu",waiting:"We are waiting for you",stayClose:"Stay close",from:"to",settings:"Settings",cart:"Cart",lastStep:"One last step",confirmOrder:"Confirm your order",confirmHint:"Choose how to receive your order and enter your details.",delivery:"Delivery",deliveryHint:"Delivered to your address",pickup:"Pickup at restaurant",pickupHint:"Collect your order yourself",customerName:"Your name",phone:"Phone number",address:"Full delivery address",pickupTime:"Pickup time",notes:"Notes (optional)",orderTotal:"Order total",sendWhatsApp:"Confirm & continue on WhatsApp",whatsappSetup:"Add the restaurant WhatsApp number in app.js before accepting orders.",personalize:"Make it yours",language:"Language",languageHint:"Choose the interface language",appearance:"Appearance",appearanceHint:"Choose your preferred display mode",appInstall:"Install app",appInstallHint:"Add Om Hashem to your home screen",install:"Install",offline:"Offline mode",offlineHint:"Menu and cart work offline after your first visit.",adminPanel:"Restaurant dashboard",clearCart:"Clear cart",offlineNote:"Sending orders to WhatsApp requires internet. App installation requires an HTTPS website."}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
-function applyLanguage(lang){
- const dict=translations[lang]||translations.ar;
- document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(dict[k])el.textContent=dict[k];});
- localStorage.setItem("omHashemLanguage",lang);
-}
-function applyTheme(theme){
- let actual=theme;
- if(theme==="system")actual=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
- document.documentElement.dataset.theme=actual;
- localStorage.setItem("omHashemTheme",theme);
-}
-$("#openSettings").addEventListener("click",()=>$("#settingsModal").classList.add("show"));
-$("#closeSettings").addEventListener("click",()=>$("#settingsModal").classList.remove("show"));
-$("#settingsModal").addEventListener("click",e=>{if(e.target.id==="settingsModal")$("#settingsModal").classList.remove("show");});
-$("#languageSelect").value=localStorage.getItem("omHashemLanguage")||"ar";
-$("#themeSelect").value=localStorage.getItem("omHashemTheme")||"dark";
-applyLanguage($("#languageSelect").value);applyTheme($("#themeSelect").value);
-$("#languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
-$("#themeSelect").addEventListener("change",e=>applyTheme(e.target.value));
-$("#clearCartBtn").addEventListener("click",()=>{cart=[];saveCart();renderCart();toast("تم تفريغ السلة");});
-$("#settingsInstallBtn").addEventListener("click",installApp);
-function updateNetworkStatus(){
- const online=navigator.onLine;
- $("#networkStatus").textContent=online?"●":"●";
- $("#networkStatus").classList.toggle("offline",!online);
- $("#offlineStatus").textContent=online?(document.documentElement.lang==="en"?"Online now — offline cache is available after visiting.":"متصل الآن — التخزين للأوفلاين بيتجهز بعد الزيارة."):(document.documentElement.lang==="en"?"You are offline. Cached pages remain available.":"أنت غير متصل. الصفحات المحفوظة تظل متاحة.");
-}
-window.addEventListener("online",updateNetworkStatus);window.addEventListener("offline",updateNetworkStatus);updateNetworkStatus();
-window.addEventListener("storage",e=>{if(e.key==="omHashemMenu"){MENU=loadMenu();renderCategories();renderProducts();}});
-document.querySelectorAll(".product-card").forEach(el=>el.classList.add("reveal"));
 
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
-renderCategories();renderProducts();renderCart();
+// ---------- الترجمة ----------
+const I18N = {
+  ar: { brand:'أم هاشم', search:'ابحث عن أكلة...', cart:'السلة', cartTitle:'سلة الطلبات', total:'الإجمالي', checkout:'إتمام الطلب',
+    empty:'سلتك فارغة', emptySub:'أضف بعض الأطباق الشهية', add:'+ أضف', added:'✓ تمت', from:'من', inc:'الإضافات', none:'لا توجد نتائج مطابقة',
+    settings:'الإعدادات', lang:'اللغة', theme:'شكل الشاشة', tAuto:'تلقائي', tLight:'عادي', tDark:'داكن', app:'التطبيق',
+    install:'📲 تحميل التطبيق', installed:'✓ التطبيق مثبّت على جهازك', installHint:'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»',
+    iosHint:'اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', offReady:'✓ التطبيق يشتغل بدون إنترنت', offPrep:'جاري تجهيز العمل بدون إنترنت...',
+    offBanner:'📡 أنت غير متصل — بتشوف آخر منيو محفوظ', call:'للطلب اتصل على', comp:'للشكاوى والاقتراحات:',
+    heroT:'أصل الأكل البلدي', heroS:'لحمة • كفتة • طواجن • حواوشي • بروست', open:'● مفتوح الآن', closed:'● المطعم مغلق حالياً',
+    ckTitle:'إتمام الطلب', delivery:'توصيل للمنزل', pickup:'استلام من المطعم', name:'الاسم', phone:'رقم الموبايل', address:'العنوان بالتفصيل',
+    pTime:'ميعاد الاستلام من المطعم', pHint:'هنجهز طلبك على الميعاد ده وتستلمه من المطعم', eta:'التوصيل خلال 45–60 دقيقة تقريباً',
+    note:'ملاحظات (اختياري)', sub:'المجموع', fee:'خدمة التوصيل', confirm:'تأكيد الطلب', needName:'اكتب اسمك', badPhone:'رقم الموبايل غير صحيح',
+    needAddr:'اكتب العنوان', done:'تم استلام طلبك!', orderNo:'رقم الطلب', sendWA:'أرسل الطلب على واتساب', back:'رجوع للمنيو',
+    off:'غير متاح', sending:'جاري الإرسال...', free:'مجاناً', at:'الساعة', waNote:'لو الطلب مش وصل المطعم، ابعته من الزرار ده.', curr:'ج.م',
+    soon:'خلال 45–60 دقيقة', typeLine:'نوع الطلب', unreach:'مفيش اتصال بالسيرفر — ابعت الطلب على واتساب عشان يوصل المطعم' },
+  en: { brand:'Om Hashem', search:'Search for a dish...', cart:'Cart', cartTitle:'Your Order', total:'Total', checkout:'Checkout',
+    empty:'Your cart is empty', emptySub:'Add some tasty dishes', add:'+ Add', added:'✓ Added', from:'From', inc:'Includes', none:'No matching results',
+    settings:'Settings', lang:'Language', theme:'Screen mode', tAuto:'Auto', tLight:'Light', tDark:'Dark', app:'App',
+    install:'📲 Install the app', installed:'✓ App is installed on your device', installHint:'Use your browser menu: “Install app” or “Add to Home Screen”',
+    iosHint:'Tap Share, then “Add to Home Screen”', offReady:'✓ Works offline', offPrep:'Preparing offline mode...',
+    offBanner:'📡 You are offline — showing the last saved menu', call:'Call to order', comp:'Complaints & suggestions:',
+    heroT:'Authentic Egyptian Taste', heroS:'Meat • Kofta • Tagines • Hawawshi • Broast', open:'● Open now', closed:'● Currently closed',
+    ckTitle:'Checkout', delivery:'Home delivery', pickup:'Pick up at restaurant', name:'Name', phone:'Mobile number', address:'Full address',
+    pTime:'Pickup time at the restaurant', pHint:'We will have your order ready at this time', eta:'Delivery in about 45–60 minutes',
+    note:'Notes (optional)', sub:'Subtotal', fee:'Delivery fee', confirm:'Confirm order', needName:'Please enter your name', badPhone:'Invalid mobile number',
+    needAddr:'Please enter your address', done:'Order received!', orderNo:'Order No.', sendWA:'Send order via WhatsApp', back:'Back to menu',
+    off:'Unavailable', sending:'Sending...', free:'Free', at:'at', waNote:'If the restaurant has not received it, send it with this button.', curr:'EGP',
+    soon:'within 45–60 min', typeLine:'Order type', unreach:'No server connection — send the order via WhatsApp so the restaurant gets it' }
+};
+const LABEL_EN = { 'كندوز':'Kandooz', 'ضاني':'Lamb', 'ورك':'Thigh', 'صدر':'Breast', 'صغير':'Small', 'وسط':'Medium', 'كبير':'Large', 'ربع كيلو':'¼ kg', 'نصف كيلو':'½ kg', 'كيلو':'1 kg' };
+const CAT_EN = { all:'All', mahshi:'Stuffed Veg', hawawshi:'Hawawshi', sandwiches:'Sandwiches', tagine:'Meat Tagines', tarb:'Tarb', grills:'Grills', kofta:'Kofta',
+  mixed:'Mixed Plates', friends:'Friends Tray', mexat:'Combos', offers:'Om Hashem Offers', chicken:'Chicken', broast:'Broast Meals', sides:'Salads & Sides' };
+const INC_EN = { 'أرز':'Rice', 'سلطة':'Salad', 'طحينة':'Tahini', 'خضار':'Veggies', 'خبز':'Bread', 'بطاطس':'Fries', 'كاتشب':'Ketchup' };
+
+// ---------- الحالة ----------
+let lang = LS.get('lang', 'ar'), theme = LS.get('theme', 'auto');
+let menu = LS.get('menu', null) || { settings: { ...MENU_DATA.restaurant, deliveryFee: 0, open: true },
+  categories: MENU_DATA.categories, dishes: MENU_DATA.dishes.map(d => ({ ...d, available: true })) };
+let cart = LS.get('cart', []), currentCategory = 'all', searchQuery = '';
+let co = { type: 'delivery', time: '', note: '' };
+const t = k => I18N[lang][k] ?? k;
+const nameOf = d => (lang === 'en' && d.nameEn) || d.name;
+const lbl = v => lang === 'en' ? (LABEL_EN[v] || v) : v;
+const money = n => `${n} ${t('curr')}`;
+const dishById = id => menu.dishes.find(d => d.id === id);
+
+// ---------- اللغة والثيم ----------
+function applyLang() {
+  const h = document.documentElement;
+  h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = lang === 'ar' ? 'مطعم أم هاشم | المنيو والطلب' : 'Om Hashem Restaurant | Menu & Order';
+  document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
+  renderAll();
+}
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() { document.documentElement.dataset.theme = (theme === 'dark' || (theme === 'auto' && mq.matches)) ? 'dark' : 'light'; }
+mq.addEventListener('change', applyTheme);
+
+// ---------- العرض ----------
+function renderAll() { renderStatus(); renderCategories(); renderMenu(); renderCart(); renderSettings(); }
+
+function renderStatus() {
+  const s = $('#status'), open = menu.settings.open !== false;
+  s.textContent = open ? t('open') : t('closed'); s.classList.toggle('closed', !open);
+}
+
+function renderCategories() {
+  const nav = $('#categoriesNav');
+  nav.innerHTML = menu.categories.map(c =>
+    `<button class="category-chip ${c.id === currentCategory ? 'active' : ''}" data-cat="${esc(c.id)}">${esc(lang === 'en' ? (CAT_EN[c.id] || c.name) : c.name)}</button>`).join('');
+  nav.querySelectorAll('.category-chip').forEach(b => b.onclick = () => { currentCategory = b.dataset.cat; renderCategories(); renderMenu(); });
+}
+
+function renderMenu() {
+  const box = $('#menuContainer');
+  let dishes = menu.dishes;
+  if (currentCategory !== 'all') dishes = dishes.filter(d => d.category === currentCategory);
+  const q = searchQuery.trim().toLowerCase();
+  if (q) dishes = dishes.filter(d => `${d.name} ${d.nameEn || ''} ${d.desc}`.toLowerCase().includes(q));
+  if (!dishes.length) { box.innerHTML = `<div class="empty" style="grid-column:1/-1">${t('none')}</div>`; return; }
+
+  box.innerHTML = dishes.map((d, i) => {
+    const hv = d.variants && d.variants.length;
+    const price = hv ? `${t('from')} ${money(Math.min(...d.variants.map(v => v.price)))}` : money(d.price);
+    const inc = d.includes ? `<p class="dish-includes">${t('inc')}: ${d.includes.map(x => esc(lang === 'en' ? (INC_EN[x] || x) : x)).join(' + ')}</p>` : '';
+    const sel = hv ? `<select class="variant-select" data-id="${d.id}">${d.variants.map((v, k) => `<option value="${k}">${esc(lbl(v.label))} - ${money(v.price)}</option>`).join('')}</select>` : '';
+    const off = d.available === false;
+    return `<div class="dish-card ${off ? 'off' : ''}" style="--i:${Math.min(i, 14)}">
+      ${off ? `<span class="badge">${t('off')}</span>` : ''}
+      <div class="img-wrap"><img class="dish-img" src="${esc(d.image)}" alt="${esc(nameOf(d))}" loading="lazy"></div>
+      <div class="dish-body">
+        <h3 class="dish-name">${esc(nameOf(d))}</h3>
+        <p class="dish-desc">${esc(d.desc)}</p>${inc}${sel}
+        <div class="dish-footer"><span class="dish-price">${price}</span><button class="add-btn" data-id="${d.id}">${t('add')}</button></div>
+      </div></div>`;
+  }).join('');
+
+  box.querySelectorAll('.dish-img').forEach(img => img.addEventListener('error', () => { img.src = FALLBACK; }, { once: true }));
+  box.querySelectorAll('.add-btn').forEach(btn => btn.onclick = () => {
+    const d = dishById(+btn.dataset.id), sel = box.querySelector(`.variant-select[data-id="${d.id}"]`);
+    const v = d.variants && sel ? d.variants[+sel.value] : null;
+    addToCart(d, v);
+    btn.textContent = t('added'); btn.classList.add('done');
+    setTimeout(() => { btn.textContent = t('add'); btn.classList.remove('done'); }, 800);
+  });
+}
+const FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#ddd"/><text x="50%" y="50%" font-size="60" text-anchor="middle" dominant-baseline="middle">🍽️</text></svg>');
+
+// ---------- السلة ----------
+function addToCart(d, v) {
+  const key = v ? `${d.id}-${v.label}` : String(d.id);
+  const ex = cart.find(i => i.key === key);
+  if (ex) ex.qty++; else cart.push({ key, id: d.id, variant: v ? v.label : null, name: d.name, price: v ? v.price : d.price, qty: 1 });
+  saveCart();
+  const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+}
+function saveCart() { LS.set('cart', cart); renderCart(); }
+function updateQty(key, dlt) {
+  const i = cart.find(x => x.key === key); if (!i) return;
+  i.qty += dlt; if (i.qty <= 0) cart = cart.filter(x => x.key !== key);
+  saveCart();
+}
+const cartTotal = () => cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+function renderCart() {
+  $('#cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+  $('#cartTotal').textContent = money(cartTotal());
+  const box = $('#cartItems');
+  if (!cart.length) { box.innerHTML = `<div class="empty"><p>${t('empty')}</p><small>${t('emptySub')}</small></div>`; return; }
+  box.innerHTML = cart.map(i => {
+    const d = dishById(i.id), nm = (d ? nameOf(d) : i.name) + (i.variant ? ` (${lbl(i.variant)})` : '');
+    return `<div class="cart-item"><img src="${esc(d ? d.image : '')}" alt="">
+      <div class="cart-item-info"><h4>${esc(nm)}</h4><span class="price">${money(i.price)}</span></div>
+      <div class="qty"><button data-k="${esc(i.key)}" data-d="-1">−</button><span>${i.qty}</span><button data-k="${esc(i.key)}" data-d="1">+</button></div></div>`;
+  }).join('');
+  box.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.src = FALLBACK; }, { once: true }));
+  box.querySelectorAll('.qty button').forEach(b => b.onclick = () => updateQty(b.dataset.k, +b.dataset.d));
+}
+
+// ---------- النوافذ ----------
+const overlay = $('#overlay');
+function openPanel(el) { closeAll(); el.classList.add('open'); overlay.classList.add('show'); }
+function closeAll() { document.querySelectorAll('.drawer.open,.modal.open').forEach(e => e.classList.remove('open')); overlay.classList.remove('show'); }
+let toastT;
+function toast(msg) { const e = $('#toast'); e.textContent = msg; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 2600); }
+
+// ---------- إتمام الطلب ----------
+function slots() {
+  const d = new Date(Date.now() + 20 * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+  const f = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+  return Array.from({ length: 12 }, (_, i) => f.format(new Date(d.getTime() + i * 900000)));
+}
+function readFields() {
+  const c = LS.get('cust', {});
+  if ($('#cName')) c.name = $('#cName').value;
+  if ($('#cPhone')) c.phone = $('#cPhone').value;
+  if ($('#cAddr')) c.address = $('#cAddr').value;
+  if ($('#cTime')) co.time = $('#cTime').value;
+  if ($('#cNote')) co.note = $('#cNote').value;
+  LS.set('cust', c); return c;
+}
+function renderCheckout() {
+  const c = LS.get('cust', {}), del = co.type === 'delivery', sl = slots();
+  if (!sl.includes(co.time)) co.time = sl[0];
+  const fee = del ? (+menu.settings.deliveryFee || 0) : 0, sub = cartTotal();
+  $('#coBody').innerHTML = `<h2>${t('ckTitle')}</h2>
+    <div class="seg">
+      <label class="${del ? 'on' : ''}"><input type="radio" name="type" value="delivery">🛵 ${t('delivery')}</label>
+      <label class="${del ? '' : 'on'}"><input type="radio" name="type" value="pickup">🏪 ${t('pickup')}</label>
+    </div>
+    <div class="field"><label>${t('name')}</label><input id="cName" autocomplete="name" value="${esc(c.name)}"></div>
+    <div class="field"><label>${t('phone')}</label><input id="cPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" value="${esc(c.phone)}"></div>
+    ${del ? `<div class="field"><label>${t('address')}</label><textarea id="cAddr" rows="2">${esc(c.address)}</textarea></div><p class="hint">🕒 ${t('eta')}</p>`
+          : `<div class="field"><label>${t('pTime')}</label><select id="cTime">${sl.map(s => `<option ${s === co.time ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div><p class="hint">✅ ${t('pHint')}</p>`}
+    <div class="field"><label>${t('note')}</label><input id="cNote" value="${esc(co.note)}"></div>
+    <div class="sum"><div><span>${t('sub')}</span><span>${money(sub)}</span></div>
+      ${del ? `<div><span>${t('fee')}</span><span>${fee ? money(fee) : t('free')}</span></div>` : ''}
+      <div class="big"><span>${t('total')}</span><span>${money(sub + fee)}</span></div></div>
+    <button class="checkout-btn" id="coSubmit">${t('confirm')}</button>
+    <button class="link-btn" id="coCancel" style="width:100%">${t('back')}</button>`;
+  document.querySelectorAll('#coBody input[name=type]').forEach(r => r.onchange = () => { readFields(); co.type = r.value; renderCheckout(); });
+  $('#coSubmit').onclick = submitOrder; $('#coCancel').onclick = closeAll;
+}
+
+function waText(o) {
+  const L = [`🍽️ *طلب جديد من ${menu.settings.name}*${o.id ? ' #' + o.id : ''}`, '',
+    `👤 ${o.name}`, `📞 ${o.phone}`,
+    o.type === 'delivery' ? `🛵 *توصيل* — العنوان: ${o.address}` : `🏪 *استلام من المطعم* — الساعة: ${o.pickupTime}`, '------------------------'];
+  o.items.forEach(i => L.push(`• ${i.name} × ${i.qty} = ${i.price * i.qty} ج.م`));
+  L.push('------------------------', `المجموع: ${o.subtotal} ج.م`);
+  if (o.fee) L.push(`التوصيل: ${o.fee} ج.م`);
+  L.push(`*الإجمالي: ${o.total} ج.م*`);
+  if (o.note) L.push('', `📝 ${o.note}`);
+  return L.join('\n');
+}
+
+async function submitOrder() {
+  const c = readFields(), del = co.type === 'delivery';
+  const phone = (c.phone || '').replace(/\D/g, '').replace(/^2(?=01)/, '');
+  if (!(c.name || '').trim()) return toast(t('needName'));
+  if (!/^01[0125]\d{8}$/.test(phone)) return toast(t('badPhone'));
+  if (del && !(c.address || '').trim()) return toast(t('needAddr'));
+  const payload = { type: co.type, name: c.name.trim(), phone, address: (c.address || '').trim(), pickupTime: co.time, note: co.note.trim(),
+    items: cart.map(i => ({ id: i.id, variant: i.variant, qty: i.qty })) };
+  const btn = $('#coSubmit'); btn.disabled = true; btn.textContent = t('sending');
+  let order, synced = true;
+  try {
+    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok) { if (r.status === 400) { toast(j.error); loadMenu(); btn.disabled = false; btn.textContent = t('confirm'); return; } throw 0; }
+    order = j;
+  } catch {
+    synced = false;
+    const items = cart.map(i => ({ name: i.name + (i.variant ? ` (${i.variant})` : ''), price: i.price, qty: i.qty }));
+    const subtotal = cartTotal(), fee = del ? (+menu.settings.deliveryFee || 0) : 0;
+    order = { ...payload, items, subtotal, fee, total: subtotal + fee };
+  }
+  cart = []; saveCart();
+  const wa = `https://wa.me/${menu.settings.phone}?text=${encodeURIComponent(waText(order))}`;
+  $('#coBody').innerHTML = `<div class="success"><div class="check">✓</div><h2>${t('done')}</h2>
+    <div class="box">${order.id ? `<div><b>${t('orderNo')}:</b> #${order.id}</div>` : ''}
+      <div><b>${t('typeLine')}:</b> ${del ? '🛵 ' + t('delivery') + ' — ' + t('soon') : '🏪 ' + t('pickup') + ' — ' + t('at') + ' <b>' + esc(order.pickupTime) + '</b>'}</div>
+      <div><b>${t('total')}:</b> ${money(order.total)}</div></div>
+    <a class="checkout-btn" href="${wa}" target="_blank" rel="noopener">${t('sendWA')}</a>
+    <p class="set-note">${synced ? t('waNote') : t('unreach')}</p>
+    <button class="link-btn" id="coCancel">${t('back')}</button></div>`;
+  $('#coCancel').onclick = closeAll;
+}
+
+// ---------- الإعدادات / التثبيت ----------
+let deferredInstall = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; renderSettings(); });
+addEventListener('appinstalled', () => { deferredInstall = null; renderSettings(); });
+
+function renderSettings() {
+  const seg = (name, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-${name}="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const ready = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  $('#settingsBody').innerHTML = `
+    <div class="set-group"><h3>🌐 ${t('lang')}</h3>${seg('lang', lang, [['ar', 'العربية'], ['en', 'English']])}</div>
+    <div class="set-group"><h3>🌗 ${t('theme')}</h3>${seg('theme', theme, [['auto', t('tAuto')], ['light', '☀️ ' + t('tLight')], ['dark', '🌙 ' + t('tDark')]])}</div>
+    <div class="set-group"><h3>📱 ${t('app')}</h3>
+      ${isStandalone() ? `<p class="set-note">${t('installed')}</p>` : `<button class="set-btn" id="installBtn">${t('install')}</button>`}
+      <p class="set-note">${ready ? t('offReady') : t('offPrep')}</p></div>`;
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; LS.set('lang', lang); applyLang(); });
+  document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { theme = b.dataset.theme; LS.set('theme', theme); applyTheme(); renderSettings(); });
+  const ib = $('#installBtn');
+  if (ib) ib.onclick = async () => {
+    if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; renderSettings(); }
+    else toast(/iphone|ipad|ipod/i.test(navigator.userAgent) ? t('iosHint') : t('installHint'));
+  };
+}
+
+// ---------- تحميل المنيو من السيرفر ----------
+async function loadMenu() {
+  try {
+    const r = await fetch('/api/menu', { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    menu = await r.json(); LS.set('menu', menu);
+    cart = cart.filter(i => dishById(i.id)); saveCart();
+    renderStatus(); renderCategories(); renderMenu(); renderSettings();
+  } catch {}
+}
+
+// ---------- التشغيل ----------
+function fitHeader() { document.documentElement.style.setProperty('--hh', document.querySelector('.header').offsetHeight + 'px'); }
+function updateOnline() { $('#offBanner').classList.toggle('show', !navigator.onLine); fitHeader(); }
+
+applyTheme(); applyLang(); fitHeader(); updateOnline();
+addEventListener('resize', fitHeader);
+addEventListener('online', () => { updateOnline(); loadMenu(); });
+addEventListener('offline', updateOnline);
+addEventListener('keydown', e => e.key === 'Escape' && closeAll());
+overlay.onclick = closeAll;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
+$('#cartBtn').onclick = () => openPanel($('#cartDrawer'));
+$('#settingsBtn').onclick = () => { renderSettings(); openPanel($('#settingsDrawer')); };
+$('#checkoutBtn').onclick = () => {
+  if (!cart.length) return toast(t('empty'));
+  if (menu.settings.open === false) return toast(t('closed'));
+  renderCheckout(); openPanel($('#checkoutModal'));
+};
+let st; $('#searchInput').addEventListener('input', e => { clearTimeout(st); st = setTimeout(() => { searchQuery = e.target.value; renderMenu(); }, 250); });
+
+loadMenu(); setInterval(loadMenu, 60000);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(renderSettings).catch(() => {});
+}
