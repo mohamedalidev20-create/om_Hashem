@@ -26,7 +26,6 @@
     display: flex; align-items: center; justify-content: center;
     position: relative; overflow: hidden;
   }
-  .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
   .logo-text h1 { font-size: 1.5rem; color: var(--primary); font-weight: 900; line-height: 1.2; }
   .logo-text p { font-size: 0.75rem; color: #ccc; letter-spacing: 1px; }
 
@@ -113,7 +112,6 @@
 <header class="header">
   <div class="container header-inner">
     <div class="logo-area">
-      <!-- شكل اللوجو من الورقة -->
       <div class="logo-icon" style="background:#fff; border-radius:50%; display:flex; justify-content:center; align-items:center; border:3px solid #c9a227; width:60px; height:60px;">
         <span style="font-size:30px;">👨‍🍳</span>
       </div>
@@ -156,34 +154,19 @@
 
 <footer class="site-footer">
   <p>للطلب اتصل على</p>
-  <!-- رقم الطلبات من الورقة -->
   <div class="phone">01060808085</div>
   <p class="complaints">للشكاوى والاقتراحات: 01030382626</p>
 </footer>
 
 <script>
-// ==========================================
-// 1. بيانات المنيو
-// ==========================================
 const MENU_DATA = {
-  // حطينا رقم المطعم اللي في الورقة هنا عشان الواتساب يشتغل
   restaurant: { name: "مطعم أم هاشم", phone: "201060808085", currency: "ج.م" },
   categories: [
-    { id: "all", name: "الكل" },
-    { id: "mahshi", name: "المحاشي" },
-    { id: "hawawshi", name: "الحواوشي" },
-    { id: "sandwiches", name: "الساندوتشات" },
-    { id: "tagine", name: "طواجن اللحوم" },
-    { id: "tarb", name: "الطرب" },
-    { id: "grills", name: "مشاوي اللحوم البلدي" },
-    { id: "kofta", name: "الكفتة" },
-    { id: "mixed", name: "المشكلات" },
-    { id: "friends", name: "صينية الأصدقاء" },
-    { id: "mexat", name: "المكسات" },
-    { id: "offers", name: "عروض صواني أم هاشم" },
-    { id: "chicken", name: "الفراخ" },
-    { id: "broast", name: "وجبات البروست" },
-    { id: "sides", name: "السلطات والإضافات" }
+    { id: "all", name: "الكل" }, { id: "mahshi", name: "المحاشي" }, { id: "hawawshi", name: "الحواوشي" },
+    { id: "sandwiches", name: "الساندوتشات" }, { id: "tagine", name: "طواجن اللحوم" }, { id: "tarb", name: "الطرب" },
+    { id: "grills", name: "مشاوي اللحوم البلدي" }, { id: "kofta", name: "الكفتة" }, { id: "mixed", name: "المشكلات" },
+    { id: "friends", name: "صينية الأصدقاء" }, { id: "mexat", name: "المكسات" }, { id: "offers", name: "عروض صواني أم هاشم" },
+    { id: "chicken", name: "الفراخ" }, { id: "broast", name: "وجبات البروست" }, { id: "sides", name: "السلطات والإضافات" }
   ],
   dishes: [
     { id:1, category:"mahshi", name:"محاشي مشكل / ورق عنب", desc:"محاشي بيتي مشكلة مع ورق عنب", image:"https://images.unsplash.com/photo-1606502714519-1a6e56a1e10f?w=500&q=80", variants:[{label:"ربع كيلو",price:40},{label:"نصف كيلو",price:80},{label:"كيلو",price:160}] },
@@ -224,4 +207,253 @@ const MENU_DATA = {
     { id:36, category:"mexat", name:"ربع مشوي + ربع كفتة طرب", desc:"اختر ورك أو صدر", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز"], variants:[{label:"ورك",price:200},{label:"صدر",price:210}] },
     { id:37, category:"mexat", name:"نصف مشوي + ربع كفتة كندوز", desc:"نصف مشوي ورك", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز"], price:225 },
     { id:38, category:"mexat", name:"نصف مشوي + ربع كفتة ضاني", desc:"نصف مشوي ورك", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز"], price:235 },
-    { id:39, category:"mexat", name:"نصف مشوي + ثمن كفتة ض
+    { id:39, category:"mexat", name:"نصف مشوي + ثمن كفتة ضاني", desc:"نصف مشوي ورك", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز"], price:135 },
+       { id:40, category:"mexat", name:"نصف فرخة + ثمن كفتة ضاني", desc:"نصف فرخة مع ثمن كفتة ضاني", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز"], price:150 },
+    { id:41, category:"mexat", name:"1 قطعة بروست + ثمن كفتة", desc:"قطعة بروست + ثمن كفتة كندوز", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز"], price:180 },
+    
+    { id:42, category:"offers", name:"عرض 1", desc:"رغيف لحمة + ربع طرب + نصف فرخة", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", price:850 },
+    { id:43, category:"offers", name:"عرض 2", desc:"نصف كيلو لحمة + نصف كيلو طرب + نصف فرخة", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", price:1650 },
+    { id:44, category:"offers", name:"عرض 3", desc:"كيلو لحمة + كيلو كفتة + فرخة + كيلو وربع محشي", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", price:2450 },
+    { id:45, category:"offers", name:"عرض 4", desc:"كيلو وربع لحمة + فرخة + ورقة لحم + كيلو محشي", image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80", price:3250 },
+    
+    { id:46, category:"chicken", name:"ربع صدر (إن وجد)", desc:"ربع صدر فرخة مشوية", image:"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز","بطاطس","كاتشب"], price:90 },
+    { id:47, category:"chicken", name:"ربع ورك", desc:"ربع ورك فرخة مشوية", image:"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز","بطاطس","كاتشب"], price:100 },
+    { id:48, category:"chicken", name:"نصف فرخة", desc:"نصف فرخة مشوية", image:"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز","بطاطس","كاتشب"], price:175 },
+    { id:49, category:"chicken", name:"فرخة مشوية كاملة", desc:"فرخة كاملة مشوية مع الإضافات", image:"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&q=80", includes:["أرز","سلطة","طحينة","خضار","خبز","بطاطس","كاتشب"], price:350 },
+    { id:50, category:"chicken", name:"فرخة كاملة (بدون إضافات)", desc:"فرخة كاملة مشوية فقط", image:"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&q=80", price:300 },
+    { id:51, category:"chicken", name:"فرخة كاملة + ربع كيلو كفتة", desc:"فرخة كاملة مع ربع كيلو كفتة", image:"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&q=80", price:280 },
+    
+    { id:52, category:"broast", name:"وجبة 1 قطعة بروست", desc:"وجبة بروست قطعة واحدة", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:100 },
+    { id:53, category:"broast", name:"وجبة 2 قطعة بروست", desc:"وجبة بروست قطعتين", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:130 },
+    { id:54, category:"broast", name:"وجبة 3 قطع بروست", desc:"وجبة بروست 3 قطع", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:190 },
+    { id:55, category:"broast", name:"وجبة 4 قطع بروست", desc:"وجبة بروست 4 قطع", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:255 },
+    { id:56, category:"broast", name:"وجبة 6 قطع بروست", desc:"وجبة بروست 6 قطع", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:390 },
+    { id:57, category:"broast", name:"وجبة عائلي 8 قطع", desc:"وجبة بروست عائلي 8 قطع", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:500 },
+    { id:58, category:"broast", name:"وجبة عائلي 12 قطعة", desc:"وجبة بروست عائلي 12 قطعة", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:750 },
+    { id:59, category:"broast", name:"وجبة عائلي 16 قطعة", desc:"وجبة بروست عائلي 16 قطعة", image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80", includes:["أرز","سلطة","بطاطس","كاتشب","خبز"], price:1000 },
+    
+    { id:60, category:"sides", name:"كول سلو", desc:"كول سلو طازج", image:"https://images.unsplash.com/photo-1625944230945-1b7dd2f5b6ec?w=500&q=80", variants:[{label:"صغير",price:10},{label:"وسط",price:15},{label:"كبير",price:20}] },
+    { id:61, category:"sides", name:"سلطة تركي", desc:"سلطة تركي", image:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=80", variants:[{label:"صغير",price:10},{label:"وسط",price:15},{label:"كبير",price:20}] },
+    { id:62, category:"sides", name:"ثومية", desc:"ثومية بيتي", image:"https://images.unsplash.com/photo-1577906096429-f73c2c312435?w=500&q=80", variants:[{label:"صغير",price:10},{label:"وسط",price:15},{label:"كبير",price:20}] },
+    { id:63, category:"sides", name:"بطاطس", desc:"بطاطس محمرة", image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500&q=80", variants:[{label:"صغير",price:20},{label:"وسط",price:40},{label:"كبير",price:60}] }
+  ]
+};
+
+// ==========================================
+// 2. كود تشغيل الموقع (السلة، البحث، والطلب)
+// ==========================================
+
+let currentCategory = 'all';
+let searchQuery = '';
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+// عرض الأقسام
+function renderCategories() {
+  const nav = document.getElementById('categoriesNav');
+  nav.innerHTML = MENU_DATA.categories.map(cat =>
+    `<button class="category-chip ${cat.id === currentCategory ? 'active' : ''}" data-cat="${cat.id}">
+      ${cat.name}
+    </button>`
+  ).join('');
+  
+  nav.querySelectorAll('.category-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentCategory = btn.dataset.cat;
+      renderCategories();
+      renderMenu();
+    });
+  });
+}
+
+// عرض الأكلات
+function renderMenu() {
+  const container = document.getElementById('menuContainer');
+  let dishes = MENU_DATA.dishes;
+  
+  if (currentCategory !== 'all') dishes = dishes.filter(d => d.category === currentCategory);
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    dishes = dishes.filter(d => d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
+  }
+  
+  const currency = MENU_DATA.restaurant.currency;
+  
+  if (dishes.length === 0) {
+    container.innerHTML = '<div class="empty-cart" style="grid-column:1/-1"><p>لا توجد نتائج مطابقة</p></div>';
+    return;
+  }
+  
+  container.innerHTML = dishes.map(dish => {
+    const hasVariants = dish.variants && dish.variants.length > 0;
+    let priceHTML = hasVariants
+      ? `<span class="dish-price">من ${Math.min(...dish.variants.map(v=>v.price))} ${currency}</span>`
+      : `<span class="dish-price">${dish.price} ${currency}</span>`;
+      
+    const includesHTML = dish.includes ? `<p class="dish-includes">الإضافات: ${dish.includes.join(' + ')}</p>` : '';
+    
+    const variantsHTML = hasVariants
+      ? `<select class="variant-select" data-id="${dish.id}">
+           ${dish.variants.map((v,i)=>`<option value="${i}">${v.label} - ${v.price} ${currency}</option>`).join('')}
+         </select>` : '';
+         
+    return `
+      <div class="dish-card">
+        <img class="dish-img" src="${dish.image}" alt="${dish.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Food'">
+        <div class="dish-body">
+          <h3 class="dish-name">${dish.name}</h3>
+          <p class="dish-desc">${dish.desc}</p>
+          ${includesHTML}
+          ${variantsHTML}
+          <div class="dish-footer">
+            ${priceHTML}
+            <button class="add-btn" data-id="${dish.id}">+ أضف</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  
+  container.querySelectorAll('.add-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = parseInt(btn.dataset.id);
+      const dish = MENU_DATA.dishes.find(d => d.id === id);
+      const select = container.querySelector(`.variant-select[data-id="${id}"]`);
+      
+      if (dish.variants && select) {
+        const v = dish.variants[parseInt(select.value)];
+        addToCart(id, v.label, v.price);
+      } else {
+        addToCart(id, null, dish.price);
+      }
+    });
+  });
+}
+
+// إضافة للسلة
+function addToCart(dishId, variantLabel, price) {
+  const dish = MENU_DATA.dishes.find(d => d.id === dishId);
+  if (!dish) return;
+  
+  const finalPrice = price ?? dish.price;
+  const finalName = variantLabel ? dish.name + ' (' + variantLabel + ')' : dish.name;
+  const key = variantLabel ? dishId + '-' + variantLabel : String(dishId);
+  
+  const existing = cart.find(i => i.key === key);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ key, id: dishId, name: finalName, price: finalPrice, image: dish.image, qty: 1 });
+  }
+  saveCart();
+}
+
+// حفظ وعرض السلة
+function saveCart() {
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+  updateCartCount();
+}
+
+function updateQty(key, delta) {
+  const item = cart.find(i => i.key === key);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
+  saveCart();
+}
+
+function getCartTotal() {
+  return cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const totalEl = document.getElementById('cartTotal');
+  const currency = MENU_DATA.restaurant.currency;
+  
+  if (cart.length === 0) {
+    container.innerHTML = '<div class="empty-cart"><p>سلتك فارغة</p><small>أضف بعض الأطباق الشهية</small></div>';
+    totalEl.textContent = '0 ' + currency;
+    return;
+  }
+  
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/60'">
+      <div class="cart-item-info">
+        <h4>${item.name}</h4>
+        <span class="price">${item.price} ${currency}</span>
+      </div>
+      <div class="qty-controls">
+        <button data-key="${item.key}" data-delta="-1">−</button>
+        <span>${item.qty}</span>
+        <button data-key="${item.key}" data-delta="1">+</button>
+      </div>
+    </div>`).join('');
+    
+  container.querySelectorAll('.qty-controls button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      updateQty(btn.dataset.key, parseInt(btn.dataset.delta));
+    });
+  });
+  
+  totalEl.textContent = getCartTotal() + ' ' + currency;
+}
+
+function updateCartCount() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+}
+
+// إرسال الواتساب
+function sendOrderViaWhatsApp() {
+  if (cart.length === 0) { alert('السلة فارغة!'); return; }
+  const phone = MENU_DATA.restaurant.phone;
+  const currency = MENU_DATA.restaurant.currency;
+  
+  let msg = 'طلب جديد من مطعم أم هاشم:\n';
+  msg += '------------------------\n';
+  cart.forEach(item => {
+    msg += '• ' + item.name + ' × ' + item.qty + ' = ' + (item.price * item.qty) + ' ' + currency + '\n';
+  });
+  msg += '------------------------\n';
+  msg += 'الإجمالي: ' + getCartTotal() + ' ' + currency;
+  
+  const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
+  window.open(url, '_blank');
+}
+
+// ==========================================
+// 3. تشغيل الموقع عند فتح الصفحة
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderCategories();
+  renderMenu();
+  renderCart();
+  updateCartCount();
+  
+  const drawer = document.getElementById('cartDrawer');
+  const overlay = document.getElementById('overlay');
+  
+  document.getElementById('cartBtn').onclick = () => {
+    drawer.classList.add('open');
+    overlay.classList.add('show');
+  };
+  
+  const closeCart = () => {
+    drawer.classList.remove('open');
+    overlay.classList.remove('show');
+  };
+  
+  document.getElementById('closeCart').onclick = closeCart;
+  overlay.onclick = closeCart;
+  document.getElementById('checkoutBtn').onclick = sendOrderViaWhatsApp;
+  
+  let timer;
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { searchQuery = e.target.value; renderMenu(); }, 300);
+  });
+});
+</script>
+</body>
+</html>                                                                                                                                                                                   
