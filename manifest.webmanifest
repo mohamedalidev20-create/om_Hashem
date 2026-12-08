@@ -1,0 +1,20 @@
+{
+  "name": "مطعم أم هاشم",
+  "short_name": "أم هاشم",
+  "description": "منيو وطلبات مطعم أم هاشم",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11100e",
+  "theme_color": "#11100e",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11100e"><title>لوحة إدارة أم هاشم</title>
+<link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="admin-top"><a href="index.html" class="brand">أم هاشم <small>لوحة الإدارة</small></a><div><a href="index.html">فتح الموقع ↗</a><button id="exportBtn">تصدير نسخة احتياطية</button></div></header>
+<main class="admin-wrap">
+<section class="welcome"><div><span class="eyebrow">OM HASHEM CONTROL CENTER</span><h1>إدارة المطعم</h1><p>تحكم في المنيو والأسعار وتوافر الأصناف من نفس الجهاز والمتصفح.</p></div><div class="notice">نسخة إدارة محلية تجريبية — التغييرات محفوظة على هذا المتصفح فقط.</div></section>
+<section class="stats"><article><small>الأقسام</small><b id="categoryStat">0</b></article><article><small>الأصناف</small><b id="productStat">0</b></article><article><small>الأصناف المتاحة</small><b id="availableStat">0</b></article><article><small>طلبات محفوظة على هذا الجهاز</small><b id="ordersStat">0</b></article></section>
+<section class="panel">
+<div class="panel-head"><div><span class="eyebrow">MENU MANAGEMENT</span><h2>إدارة المنيو</h2></div><button class="primary" id="addProductBtn">＋ إضافة صنف</button></div>
+<div class="toolbar"><input id="adminSearch" placeholder="ابحث عن صنف..."><select id="categoryFilter"><option value="all">كل الأقسام</option></select><button id="restoreBtn" class="secondary">استعادة المنيو الأصلية</button></div>
+<div class="table-wrap"><table><thead><tr><th>الصنف</th><th>القسم</th><th>الأسعار / الأحجام</th><th>التوافر</th><th>إجراءات</th></tr></thead><tbody id="menuTable"></tbody></table></div>
+</section>
+<section class="panel">
+<div class="panel-head"><div><span class="eyebrow">LOCAL ORDER LOG</span><h2>سجل الطلبات على هذا الجهاز</h2></div><button class="secondary" id="clearOrdersBtn">مسح السجل</button></div>
+<p class="muted">السجل يظهر الطلبات التي تم تجهيزها من هذا المتصفح فقط، ولا يتزامن مع أجهزة المطعم أو العملاء.</p>
+<div id="ordersList" class="orders-list"></div>
+</section>
+</main>
+<div class="modal" id="productModal"><form id="productForm" class="form-card">
+<button type="button" class="x" id="closeProductModal">×</button><span class="eyebrow">MENU ITEM</span><h2 id="formTitle">إضافة صنف جديد</h2>
+<input type="hidden" name="originalCategory"><input type="hidden" name="originalIndex">
+<label>اسم الصنف<input name="name" required></label>
+<label>القسم<select name="category" id="formCategory" required></select></label>
+<label>وصف الصنف<textarea name="desc" rows="2"></textarea></label>
+<label>الأسعار والأحجام <small>كل سطر بالشكل: الحجم | السعر — مثال: نصف كيلو | 120</small><textarea name="variants" rows="4" required placeholder="الطبق | 50"></textarea></label>
+<label>نوع الصورة<select name="type"><option value="food">عام</option><option value="sandwich">ساندوتش</option><option value="tagine">طاجن</option><option value="grill">مشويات</option><option value="chicken">فراخ</option><option value="broast">بروست</option><option value="side">إضافات</option></select></label>
+<div class="form-actions"><button class="primary" type="submit">حفظ الصنف</button><button type="button" class="secondary" id="cancelProduct">إلغاء</button></div>
+</form></div>
+<script src="menu-data.js"></script><script src="admin.js"></script>
+</body></html>

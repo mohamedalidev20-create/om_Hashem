@@ -1,62 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مطعم أم هاشم | المنيو والطلب</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11100e">
+  <meta name="description" content="منيو مطعم أم هاشم - مذاق أصيل وتجربة طلب سهلة.">
+  <title>أم هاشم | مذاق الأصالة</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="announcement"><span class="live-dot"></span> نكهة مصرية أصيلة… بتفاصيل تليق بيك</div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="أم هاشم - الرئيسية">
+      <span class="brand-mark">أم<br>هاشم</span>
+      <span class="brand-copy"><b>أم هاشم</b><small>للمشويات والأكلات الشرقية</small></span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="#home" data-i18n="home">الرئيسية</a><a href="#menu" data-i18n="menu">المنيو</a><a href="#story" data-i18n="story">حكايتنا</a>
+      <a href="#contact" data-i18n="contact">تواصل معنا</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="installBtn" hidden title="تثبيت التطبيق"><span>↓</span><small data-i18n="install">تثبيت التطبيق</small></button>
+      <button class="icon-btn settings-trigger" id="openSettings" title="الإعدادات">⚙ <small data-i18n="settings">الإعدادات</small></button>
+      <button class="cart-top" id="openCart"><span data-i18n="cart">السلة</span><b id="cartCount">0</b></button>
+      <button class="mobile-menu" id="mobileMenu" aria-label="فتح القائمة">☰</button>
+    </div>
+  </header>
 
-<header class="header">
-  <div class="container header-inner">
-    <div class="logo-area">
-      <div class="logo-icon"><span>👨‍🍳</span></div>
-      <div class="logo-text">
-        <h1>أم هاشم</h1>
-        <p>Om Hashem</p>
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-image"></div><div class="hero-shade"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><i></i> <span data-i18n="heroEyebrow">أصالة المذاق المصري</span></div>
+        <h1><span data-i18n="heroTitle">الطعم الأصيل</span><br><em data-i18n="heroTitle2">له عنوان.</em></h1>
+        <p><span data-i18n="heroText1">من أول لقمة هتعرف إن التفاصيل بتفرق.</span><br><span data-i18n="heroText2">اختار أكلك من منيو أم هاشم.</span></p>
+        <div class="hero-buttons"><a class="btn-gold" href="#menu"><span data-i18n="exploreMenu">استكشف المنيو</span> <span>←</span></a><a class="btn-outline" href="#story" data-i18n="discoverStory">اكتشف حكايتنا</a></div>
+        <div class="hero-note"><span>01</span><div></div><small>جودة • كرم • أصالة</small></div>
       </div>
+      <div class="hero-stamp"><span>طعم</span><b>أصيل</b><small>من قلب المطبخ</small></div>
+      <div class="scroll-cue">اسحب لاكتشاف المنيو <span>↓</span></div>
+    </section>
+
+    <section class="intro section-wrap" id="story">
+      <div class="section-kicker" data-i18n="tasteStory">حكاية مذاق</div>
+      <div class="intro-grid">
+        <h2><span data-i18n="madeWithCare">أكل معمول</span><br><span data-i18n="theRightWay">على</span> <em data-i18n="theRightWay2">الأصول.</em></h2>
+        <div><p>في أم هاشم، بنؤمن إن الأكل الحلو مش مجرد وصفة؛ دي جودة مكونات، واهتمام بالتفاصيل، وكرم في التقديم. اختار من تشكيلتنا واستمتع بطعم شرقي أصيل.</p><a class="text-link" href="#menu">شوف كل الأصناف <span>←</span></a></div>
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+      <div class="section-wrap">
+        <div class="menu-heading">
+          <div><div class="section-kicker" data-i18n="fromKitchen">اختيارات من مطبخنا</div><h2><span data-i18n="menuOf">منيو</span> <em>أم هاشم</em></h2><p data-i18n="menuHint">اختار اللي نفسك فيه… وسيب الباقي علينا.</p></div>
+          <div class="menu-tools"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="بتدور على إيه؟" autocomplete="off"></label><button class="install-inline" id="installMenuBtn" hidden>＋ حمّل التطبيق</button></div>
+        </div>
+        <div class="menu-layout">
+          <aside class="category-sidebar"><div class="category-label"><span data-i18n="categories">الأقسام</span> <span>14</span></div><div id="categoryList" class="category-list"></div><div class="sidebar-promo"><span>✦</span><b>اختار بحب</b><small>كل صنف له حكاية</small></div></aside>
+          <div class="menu-main">
+            <div class="menu-toolbar"><div><span class="results-label" data-i18n="foodList">قائمة الطعام</span><h3 id="activeCategoryTitle">كل الأصناف</h3></div><span class="item-count" id="itemCount"></span></div>
+            <div class="product-grid" id="productGrid"></div>
+            <div class="empty-state" id="emptyState" hidden><span>⌕</span><b>ملقيناش الصنف ده</b><small>جرّب كلمة تانية أو اختار قسم مختلف.</small></div>
+            <div class="menu-footnote">* الأسعار بالجنيه المصري، وقد تختلف حسب التوافر. يُرجى تأكيد السعر عند الطلب.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-band"><div class="quote-mark">“</div><p>اللمة الحلوة تكملها أكلة<br><em>من القلب.</em></p><span>OM HASHEM • AUTHENTIC TASTE</span></section>
+
+    <section class="contact-section section-wrap" id="contact">
+      <div><div class="section-kicker" data-i18n="waiting">إحنا في انتظارك</div><h2><span data-i18n="stayClose">خليك قريب</span><br><span data-i18n="from">من</span> <em>أم هاشم.</em></h2><p>للطلب والاستفسار، تواصل معانا. هنضيف بيانات الفروع ووسائل التواصل الرسمية قبل الإطلاق.</p></div>
+      <div class="contact-card"><span class="contact-icon">✦</span><b>أم هاشم</b><small>للمشويات والأكلات الشرقية</small><div class="contact-line"></div><span class="muted">بيانات التواصل والفروع تُضاف عند استلامها من المطعم.</span><a href="#menu" class="btn-gold">ارجع للمنيو <span>←</span></a></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">أم<br>هاشم</span><span class="brand-copy"><b>أم هاشم</b><small>للمشويات والأكلات الشرقية</small></span></a><span>© <span id="year"></span> أم هاشم. جميع الحقوق محفوظة.</span><a href="#home">العودة للأعلى ↑</a></footer>
+
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة الطلبات" aria-hidden="true">
+    <div class="drawer-head"><div><span class="section-kicker">طلبك</span><h3>سلة المشتريات</h3></div><button id="closeCart" class="close-btn" aria-label="إغلاق">×</button></div>
+    <div class="cart-items" id="cartItems"><div class="cart-empty"><span>✦</span><b>السلة لسه فاضية</b><small>اختار أصنافك المفضلة من المنيو.</small></div></div>
+    <div class="cart-bottom"><div class="total-line"><span>الإجمالي</span><b id="cartTotal">0 جنيه</b></div><small>الإجمالي لا يشمل رسوم التوصيل إن وجدت.</small><button class="btn-gold checkout-btn" id="checkoutBtn">إتمام الطلب <span>←</span></button></div>
+  </aside>
+
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="checkout-modal checkout-modal-wide">
+      <button class="close-btn modal-close" id="closeCheckout">×</button>
+      <div class="section-kicker" data-i18n="lastStep">خطوة أخيرة</div>
+      <h3 data-i18n="confirmOrder">تأكيد الطلب</h3>
+      <p data-i18n="confirmHint">اختار طريقة الاستلام وسجّل بياناتك لتجهيز الطلب.</p>
+      <form id="checkoutForm">
+        <div class="fulfillment-options">
+          <label class="fulfillment-card selected" id="deliveryCard">
+            <input type="radio" name="fulfillment" value="delivery" checked>
+            <span class="fulfillment-icon">⌂</span><b data-i18n="delivery">دليفري</b><small data-i18n="deliveryHint">يوصلك لحد عندك</small>
+          </label>
+          <label class="fulfillment-card" id="pickupCard">
+            <input type="radio" name="fulfillment" value="pickup">
+            <span class="fulfillment-icon">↗</span><b data-i18n="pickup">استلام من المطعم</b><small data-i18n="pickupHint">تعالى استلم طلبك بنفسك</small>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label><span data-i18n="customerName">الاسم</span><input name="name" required placeholder="اسمك" autocomplete="name"></label>
+          <label><span data-i18n="phone">رقم الموبايل</span><input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></label>
+        </div>
+        <label id="addressField"><span data-i18n="address">عنوان التوصيل بالتفصيل</span><textarea name="address" rows="2" placeholder="المنطقة، الشارع، رقم العقار، علامة مميزة"></textarea></label>
+        <label id="pickupTimeField" hidden><span data-i18n="pickupTime">ميعاد الاستلام من المطعم</span>
+          <select name="pickupTime">
+            <option value="في أقرب وقت">في أقرب وقت</option>
+            <option value="بعد 30 دقيقة">بعد 30 دقيقة</option>
+            <option value="بعد 45 دقيقة">بعد 45 دقيقة</option>
+            <option value="بعد ساعة">بعد ساعة</option>
+            <option value="بعد ساعة ونصف">بعد ساعة ونصف</option>
+            <option value="بعد ساعتين">بعد ساعتين</option>
+          </select>
+        </label>
+        <label><span data-i18n="notes">ملاحظات (اختياري)</span><textarea name="notes" rows="2" placeholder="أي تفاصيل إضافية"></textarea></label>
+        <div class="checkout-summary"><span data-i18n="orderTotal">إجمالي الطلب</span><b id="checkoutTotal">0 جنيه</b></div>
+        <button class="btn-gold checkout-submit" type="submit"><span data-i18n="sendWhatsApp">تأكيد وتجهيز الطلب على واتساب</span> <span>←</span></button>
+      </form>
+      <small class="setup-note" data-i18n="whatsappSetup">لازم تضيف رقم واتساب المطعم داخل app.js قبل استقبال الطلبات.</small>
     </div>
-
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="ابحث عن أكلة...">
-      <span class="search-icon">🔍</span>
-    </div>
-
-    <button class="cart-btn" id="cartBtn">
-      السلة <span class="cart-count" id="cartCount">0</span>
-    </button>
   </div>
-</header>
 
-<nav class="categories-nav">
-  <div class="container categories-scroll" id="categoriesNav"></div>
-</nav>
-
-<main class="container">
-  <section id="menuContainer" class="menu-grid"></section>
-</main>
-
-<aside class="cart-drawer" id="cartDrawer">
-  <div class="cart-header"><h2>سلة الطلبات</h2><button id="closeCart">✕</button></div>
-  <div class="cart-items" id="cartItems"></div>
-  <div class="cart-footer">
-    <div class="cart-total"><span>الإجمالي:</span><strong id="cartTotal">0 ج.م</strong></div>
-    <button class="checkout-btn" id="checkoutBtn">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="24" alt="WA"> إتمام الطلب عبر واتساب
-    </button>
+  <div class="modal-backdrop settings-backdrop" id="settingsModal">
+    <section class="settings-modal">
+      <button class="close-btn modal-close" id="closeSettings">×</button>
+      <div class="section-kicker" data-i18n="personalize">خصص تجربتك</div>
+      <h3 data-i18n="settings">الإعدادات</h3>
+      <div class="setting-row"><div><b data-i18n="language">اللغة</b><small data-i18n="languageHint">اختار لغة واجهة الموقع</small></div>
+        <select id="languageSelect"><option value="ar">العربية</option><option value="en">English</option></select></div>
+      <div class="setting-row"><div><b data-i18n="appearance">المظهر</b><small data-i18n="appearanceHint">اختار الوضع اللي يريح عينك</small></div>
+        <select id="themeSelect"><option value="dark">داكن</option><option value="light">فاتح</option><option value="system">حسب الجهاز</option></select></div>
+      <div class="setting-row"><div><b data-i18n="appInstall">تثبيت التطبيق</b><small data-i18n="appInstallHint">ضيف أم هاشم للشاشة الرئيسية</small></div><button class="setting-action" id="settingsInstallBtn" data-i18n="install">تثبيت</button></div>
+      <div class="setting-row"><div><b data-i18n="offline">العمل بدون إنترنت</b><small id="offlineStatus" data-i18n="offlineHint">المنيو والسلة يشتغلوا أوفلاين بعد أول زيارة.</small></div><span class="status-pill" id="networkStatus">●</span></div>
+      <div class="settings-links"><a href="admin.html" data-i18n="adminPanel">لوحة إدارة المطعم</a><button id="clearCartBtn" class="text-button" data-i18n="clearCart">تفريغ السلة</button></div>
+      <p class="settings-footnote" data-i18n="offlineNote">إرسال الطلب لواتساب يحتاج إنترنت. تثبيت التطبيق يحتاج فتح الموقع من رابط HTTPS.</p>
+    </section>
   </div>
-</aside>
-<div class="overlay" id="overlay"></div>
-
-<footer class="site-footer">
-  <p>للطلب اتصل على</p>
-  <div class="phone">01060808085</div>
-  <p class="complaints">للشكاوى والاقتراحات: 01030382626</p>
-</footer>
-
-<script src="data.js"></script>
-<script src="app.js"></script>
+  <div class="toast" id="toast"></div>
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
